@@ -43,10 +43,11 @@ function loadingExamplesFor(surface) {
   });
 }
 const searchInputDelay = 300;
+const resultsFadeOutDuration = 120;
 const tableQueryFlow = {
-  fastDescription: 'Show the matching rows and update the result count as soon as the response arrives.',
+  fastDescription: 'When the response arrives, fade out the previous results and fade in the new results. Update the count as the new results appear.',
   waitDescription: `If the request is still pending after ${loadingTiming.loaderDelay} ms, dim the existing rows, block interaction with them and fade in the loader.`,
-  loadedDescription: `Fade out the loader over ${loadingTiming.fadeDuration} ms, then show the matching rows and update the result count.`,
+  loadedDescription: `Fade out the loader over ${loadingTiming.fadeDuration} ms and fade out the previous results. Then fade in the new results and update the count.`,
   failedDescription: 'Fade out any visible loader, then replace the rows with the error state and Reload action.'
 };
 const guides = {
@@ -142,6 +143,7 @@ let appliedFilters = {};
 let appliedQuery = '';
 let requestedQuery = '';
 let searchTimer;
+let resultSwapTimer;
 let tableResponse = 'fast';
 let retainTableBody = false;
 let openFilter;
@@ -151,6 +153,7 @@ const searchInput = $('#search');
 const tableResponseScenarios = $('#tableResponseScenarios');
 const tableExample = $('#tableExample');
 const tableStage = $('#tableStage');
+tableStage.style.setProperty('--results-fade-out', `${resultsFadeOutDuration}ms`);
 const tableRows = $('#rows');
 const sortHeader = $('#sortHeader');
 const sortButtons = [...sortHeader.querySelectorAll('[data-sort]')];
@@ -177,16 +180,41 @@ const filterMarkup = Object.entries(filterConfig).map(([field, {label, options}]
 filterControls.insertAdjacentHTML('afterbegin', filterMarkup.join(''));
 const filterChips = [...filterControls.querySelectorAll('[data-filter]')];
 const tableLoading = createLoadingState(tableStage, {
-  onChange(phase) {
-    if (phase === 'success') {
-      appliedFilters = {...activeFilters};
-      appliedQuery = requestedQuery;
-    }
-    render();
-    if (phase === 'success' && currentGuide === 'loading') revealTableRows();
-  },
+  onChange: updateTableLoading,
   onReload() { retainTableBody = false; }
 });
+
+function updateTableLoading(phase, previousPhase) {
+  clearTimeout(resultSwapTimer);
+  resultSwapTimer = undefined;
+  const isQueryGuide = Boolean(guides[currentGuide].responseLabel);
+  tableStage.classList.remove('results-entering');
+  tableStage.classList.toggle('results-leaving', isQueryGuide && retainTableBody && phase === 'fading');
+
+  if (phase !== 'success') {
+    render();
+    return;
+  }
+  if (isQueryGuide && retainTableBody && previousPhase === 'pending'
+    && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    tableStage.classList.add('results-leaving');
+    tableStage.setAttribute('aria-busy', 'true');
+    resultSwapTimer = setTimeout(() => showTableResults(true), resultsFadeOutDuration);
+    return;
+  }
+  showTableResults(isQueryGuide);
+  if (currentGuide === 'loading') revealTableRows();
+}
+
+function showTableResults(fadeIn) {
+  resultSwapTimer = undefined;
+  appliedFilters = {...activeFilters};
+  appliedQuery = requestedQuery;
+  tableStage.classList.remove('results-leaving');
+  tableStage.classList.toggle('results-entering', fadeIn);
+  tableStage.setAttribute('aria-busy', 'false');
+  render();
+}
 
 function matchingBreeds() {
   const filters = Object.entries(appliedFilters);
@@ -253,7 +281,7 @@ function queueSearch(composing) {
   clearTimeout(searchTimer);
   clearPreset();
   requestedQuery = appliedQuery;
-  if (tableLoading.busy || tableLoading.failed) tableLoading.reset();
+  if (tableLoading.busy || tableLoading.failed || resultSwapTimer !== undefined) tableLoading.reset();
   if (composing) return;
   searchTimer = setTimeout(() => {
     requestedQuery = searchInput.value.trim().toLocaleLowerCase('en');
@@ -519,15 +547,23 @@ sortHeader.addEventListener('click', event => {
   }
   render();
 });
-$('#clearFilters').onclick = () => {
+function clearBreedFilters() {
   const chip = filterChips.find(button => activeFilters[button.dataset.filter]);
   if (!chip) return;
   activeFilters = {};
   clearPreset();
   requestBreeds('filters');
   chip.focus();
+}
+$('#clearFilters').onclick = clearBreedFilters;
+$('#emptyReset').onclick = () => {
+  if (currentGuide === 'filters') clearBreedFilters();
+  else if (currentGuide === 'search') {
+    searchInput.value = '';
+    searchInput.focus();
+    queueSearch(false);
+  } else resetExample();
 };
-$('#emptyReset').onclick = resetExample;
 $('#resetExample').onclick = resetExample;
 $('#scenarios').onchange = event => { if (event.target.name === 'example-scenario') applyScenario(event.target.value); };
 tableResponseScenarios.innerHTML = scenarioOptions(loadingExamplesFor('item'), 'table-response');
