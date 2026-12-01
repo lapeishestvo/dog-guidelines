@@ -96,8 +96,10 @@ h2{font-family:"Montserrat Alternates",Inter,sans-serif;font-size:20px;line-heig
   padding-block-end: 80px;
   border-radius: 0 0 12px 12px;
   background: rgba(255, 255, 255, .3);
-  backdrop-filter: blur(2px);
   pointer-events: auto;
+}
+.table-stage.filter-refresh :is(#rows, #empty) {
+  opacity: .5;
 }
 .table-stage:has(> .loading-state .loading-error:not([hidden])) .table-wrap {
   min-height: 440px;

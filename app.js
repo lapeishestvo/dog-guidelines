@@ -45,7 +45,7 @@ function loadingExamplesFor(surface) {
 const searchInputDelay = 300;
 const tableQueryFlow = {
   fastDescription: 'Show the matching rows and update the result count as soon as the response arrives.',
-  waitDescription: `Keep the previous rows visible. After ${loadingTiming.loaderDelay} ms, fade in the loader over the blurred rows if the request is still pending.`,
+  waitDescription: `If the request is still pending after ${loadingTiming.loaderDelay} ms, dim the existing rows, block interaction with them and fade in the loader.`,
   loadedDescription: `Fade out the loader over ${loadingTiming.fadeDuration} ms, then show the matching rows and update the result count.`,
   failedDescription: 'Fade out any visible loader, then replace the rows with the error state and Reload action.'
 };
