@@ -123,7 +123,6 @@ h2{font-family:"Montserrat Alternates",Inter,sans-serif;font-size:20px;line-heig
 }
 #tableExample[data-table-controls] {
   --example-table-height: 888px;
-  padding: 0;
 }
 #tableExample[data-table-controls="filters"] {
   --example-table-height: 796px;
