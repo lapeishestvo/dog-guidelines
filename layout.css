@@ -181,6 +181,24 @@ h2{font-family:"Montserrat Alternates",Inter,sans-serif;font-size:20px;line-heig
   padding-inline: 16px 8px;
   margin-left: auto;
 }
+#tableExample[data-table-controls="search"] #search::-webkit-search-cancel-button {
+  appearance: none;
+}
+.search-icon {
+  display: flex;
+  flex: none;
+  cursor: text;
+}
+.search-clear {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+  background: transparent;
+}
 .toolbar .filters {
   --filter-accent: #150dfe;
   position: relative;
@@ -294,6 +312,34 @@ h2{font-family:"Montserrat Alternates",Inter,sans-serif;font-size:20px;line-heig
 }
 #tableExample[data-table-controls]:not([data-table-controls="filters"]) .table-wrap {
   border-radius: 12px;
+}
+.search-empty-content,
+#tableExample[data-table-controls="search"] .default-empty-content {
+  display: none;
+}
+#tableExample[data-table-controls="search"] .table-wrap:has(#empty:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+  padding-block-end: 0;
+}
+#tableExample[data-table-controls="search"] #empty {
+  position: sticky;
+  inset-inline-start: 0;
+  display: grid;
+  place-items: center;
+  flex: 1;
+  padding: 40px;
+}
+#tableExample[data-table-controls="search"] .search-empty-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block-end: 20px;
+}
+#empty .search-empty-content p {
+  margin: 0;
+  padding: 8px 24px;
+  color: var(--muted);
 }
 .table-wrap table {
   width: 920px;

@@ -70,8 +70,6 @@ const guides = {
   search: {
     title: 'Search',
     tableControls: 'search',
-    emptyMessage: 'Try another search.',
-    emptyAction: 'Clear search',
     intro: 'Search by breed, country, size or coat. Wait for a pause in typing before sending a request.',
     flow: {
       ...tableQueryFlow,
@@ -148,6 +146,7 @@ let openFilter;
 let sortField = 'name', sortDirection = 0, selectedScenario = 'all';
 const filterControls = $('#filterControls');
 const searchInput = $('#search');
+const clearSearch = $('#clearSearch');
 const tableResponseScenarios = $('#tableResponseScenarios');
 const tableExample = $('#tableExample');
 const tableStage = $('#tableStage');
@@ -276,6 +275,7 @@ function requestBreeds(guideId) {
   tableLoading.start(scenario, {keepVisibleLoader: true});
 }
 function queueSearch(composing) {
+  clearSearch.hidden = currentGuide !== 'search' || searchInput.value === '';
   clearTimeout(searchTimer);
   clearPreset();
   requestedQuery = appliedQuery;
@@ -345,6 +345,7 @@ function clearExampleState() {
   sortDirection = 0;
   selectedScenario = 'all';
   searchInput.value = '';
+  clearSearch.hidden = true;
   closeFilterMenu();
   $('.table-wrap').scrollTop = 0;
 }
@@ -444,8 +445,6 @@ function showGuide(focusTitle = false) {
   searchInput.closest('.search').hidden = Boolean(tableControls && tableControls !== 'search');
   $('.demo-footer').classList.toggle('sr-only', Boolean(tableControls));
   $('#demoState').hidden = Boolean(tableControls);
-  $('#empty p').textContent = guide.emptyMessage ?? 'Try another search or clear the filters.';
-  $('#emptyReset').textContent = guide.emptyAction ?? 'Clear search and filters';
   if (isTableLoading) {
     $('#tableRequests').innerHTML = guide.requests.map(([id, label]) => `<button type="button" class="table-load-button" data-table-request="${id}">${label}</button>`).join('');
   }
@@ -553,13 +552,12 @@ $('#clearFilters').onclick = () => {
   requestBreeds('filters');
   chip.focus();
 };
-$('#emptyReset').onclick = () => {
-  if (currentGuide === 'search') {
-    searchInput.value = '';
-    searchInput.focus();
-    queueSearch(false);
-  } else resetExample();
+clearSearch.onclick = () => {
+  searchInput.value = '';
+  searchInput.focus();
+  queueSearch(false);
 };
+$('#emptyReset').onclick = resetExample;
 $('#resetExample').onclick = resetExample;
 $('#scenarios').onchange = event => { if (event.target.name === 'example-scenario') applyScenario(event.target.value); };
 tableResponseScenarios.innerHTML = scenarioOptions(loadingExamplesFor('item'), 'table-response');

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Filters · Guidelines</title><meta name="description" content="Interface guidelines with interactive examples for filtering, search, sorting and loading states."><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="guides.css?v=2"><link rel="stylesheet" href="layout.css?v=10"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Filters · Guidelines</title><meta name="description" content="Interface guidelines with interactive examples for filtering, search, sorting and loading states."><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="guides.css?v=2"><link rel="stylesheet" href="layout.css?v=11"></head>
 <body>
 <a class="skip-link" href="#guideTitle">Skip to guide</a>
 <aside class="sidebar"><nav id="guideNav" aria-label="Guides">
@@ -23,7 +23,11 @@
 <section class="toolbar" aria-label="Example table controls">
   <header>
     <h3>Dog breeds</h3>
-    <label class="search" hidden><img src="assets/search.svg" width="20" height="20" alt=""><input id="search" type="search" placeholder="Search" aria-label="Search breeds"></label>
+    <div class="search" hidden>
+      <label for="search" class="search-icon"><img src="assets/search.svg" width="20" height="20" alt=""></label>
+      <input id="search" type="search" placeholder="Search" aria-label="Search breeds">
+      <button type="button" id="clearSearch" class="search-clear" aria-label="Clear search" hidden><img src="assets/search-clear.svg" width="16" height="16" alt=""></button>
+    </div>
   </header>
   <div class="filters" id="filterControls" role="group" aria-label="Filter breeds"></div>
 </section>
@@ -53,7 +57,17 @@
     </thead>
     <tbody id="rows"></tbody>
   </table>
-  <div id="empty" hidden><h3>No breeds found</h3><p>Try another search or clear the filters.</p><button class="chip" id="emptyReset">Clear search and filters</button></div>
+  <div id="empty" hidden>
+    <div class="search-empty-content">
+      <img src="assets/search-empty-question.png" width="96" height="96" alt="">
+      <p>Nothing found</p>
+    </div>
+    <div class="default-empty-content">
+      <h3>No breeds found</h3>
+      <p>Try another search or clear the filters.</p>
+      <button class="chip" id="emptyReset">Clear search and filters</button>
+    </div>
+  </div>
 </section>
 </div>
 <div class="demo-footer sr-only"><span id="resultCount" role="status" aria-live="polite"></span><span id="demoState" hidden></span></div>
@@ -82,4 +96,4 @@
     </div>
   </div>
 </template>
-<script src="loading-state.js?v=3"></script><script src="item-page.js?v=2"></script><script src="app.js?v=15"></script></body></html>
+<script src="loading-state.js?v=3"></script><script src="item-page.js?v=2"></script><script src="app.js?v=16"></script></body></html>
