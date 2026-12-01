@@ -60,12 +60,36 @@ h2{font-family:"Montserrat Alternates",Inter,sans-serif;font-size:20px;line-heig
 .item-viewport > .loading-state > .aura-loader {
   margin-block-end: 80px;
 }
-.loading-state > .aura-loader {
+.loading-state:where(:has(> .aura-loader:not([hidden]))) {
   opacity: 1;
-  transition: opacity var(--loader-fade-duration) linear;
+  transition: opacity var(--loader-fade-in-duration) linear;
 }
-.loading-state > .aura-loader.fade-out {
+.loading-state.fade-out {
   opacity: 0;
+  transition-duration: var(--loader-fade-duration);
+}
+@starting-style {
+  .loading-state:where(:has(> .aura-loader:not([hidden]))) {
+    opacity: 0;
+  }
+}
+.aura-loader {
+  transform-origin: 18px 18px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aura-loader {
+    animation: loader-turn 650ms linear infinite;
+  }
+  #rows .reveal-row {
+    animation: reveal-row 140ms ease-out var(--row-reveal-delay) backwards;
+  }
+}
+@keyframes loader-turn {
+  to { transform: rotate(1turn); }
+}
+@keyframes reveal-row {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 .table-stage.filter-refresh > .loading-state {
   z-index: 2;
@@ -73,14 +97,7 @@ h2{font-family:"Montserrat Alternates",Inter,sans-serif;font-size:20px;line-heig
   border-radius: 0 0 12px 12px;
   background: rgba(255, 255, 255, .3);
   backdrop-filter: blur(2px);
-  transition: opacity var(--loader-fade-duration) linear;
   pointer-events: auto;
-}
-.table-stage.filter-refresh > .loading-state:has(.aura-loader.fade-out) {
-  opacity: 0;
-}
-.table-stage.filter-refresh .aura-loader.fade-out {
-  opacity: 1;
 }
 .table-stage:has(> .loading-state .loading-error:not([hidden])) .table-wrap {
   min-height: 440px;

@@ -5,6 +5,7 @@ window.itemPageDemo = (() => {
   let mode = 'fast', currentBreed = null, started = 0, events = [];
   const loading = createLoadingState(get('#itemViewport'), {
     onChange: updateTimeline,
+    onResponse: outcome => log(outcome === 'error' ? 'Request failed' : 'Response received successfully'),
     onReload: () => beginRequest(currentBreed, 'Reload started on the item page')
   });
 
@@ -44,7 +45,7 @@ window.itemPageDemo = (() => {
     beginRequest(breed, 'Navigated to the item page immediately');
     loading.start(mode);
   }
-  function updateTimeline(phase, previousPhase) {
+  function updateTimeline(phase) {
     switch (phase) {
       case 'pending':
         content.hidden = true;
@@ -53,15 +54,13 @@ window.itemPageDemo = (() => {
         break;
       case 'loading':
         status('Loading · request still pending');
-        log(`${loadingTiming.loaderDelay} ms threshold reached; show loader`);
+        log(`${loadingTiming.loaderDelay} ms threshold reached; fade in loader`);
         break;
       case 'fading':
-        log('Response received successfully');
-        status('Success · fading out loader');
+        status('Fading out loader');
         log(`Fade out loader over ${loadingTiming.fadeDuration} ms`);
         break;
       case 'success':
-        if (previousPhase !== 'fading') log('Response received successfully');
         populate(currentBreed);
         content.hidden = false;
         status('Loaded');
@@ -69,7 +68,7 @@ window.itemPageDemo = (() => {
         break;
       case 'error':
         status('Error · Reload is available');
-        log('Request failed; show error with Reload');
+        log('Show error with Reload');
         break;
     }
   }

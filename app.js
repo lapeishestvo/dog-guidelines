@@ -45,9 +45,9 @@ function loadingExamplesFor(surface) {
 const searchInputDelay = 300;
 const tableQueryFlow = {
   fastDescription: 'Show the matching rows and update the result count as soon as the response arrives.',
-  waitDescription: `Keep the previous rows visible. If the request is still pending after ${loadingTiming.loaderDelay} ms, dim and blur the rows and show a loader.`,
+  waitDescription: `Keep the previous rows visible. After ${loadingTiming.loaderDelay} ms, fade in the loader over the blurred rows if the request is still pending.`,
   loadedDescription: `Fade out the loader over ${loadingTiming.fadeDuration} ms, then show the matching rows and update the result count.`,
-  failedDescription: 'Replace the rows with the error state and show the Reload action.'
+  failedDescription: 'Fade out any visible loader, then replace the rows with the error state and Reload action.'
 };
 const guides = {
   filters: {
@@ -109,7 +109,9 @@ const guides = {
     flow: {
       label: 'Table loading sequence',
       startTitle: 'Show table structure',
-      startDescription: 'Show the page title and table header while the rows load.'
+      startDescription: 'Show the page title and table header while the rows load.',
+      fastDescription: 'On success, reveal the rows from top to bottom.',
+      loadedDescription: `Fade out the loader over ${loadingTiming.fadeDuration} ms, then reveal the rows from top to bottom.`
     },
     instruction: 'Press a button to simulate a table request.',
     requests: loadingExamplesFor('table'),
@@ -149,6 +151,7 @@ const searchInput = $('#search');
 const tableResponseScenarios = $('#tableResponseScenarios');
 const tableExample = $('#tableExample');
 const tableStage = $('#tableStage');
+const tableRows = $('#rows');
 const sortHeader = $('#sortHeader');
 const sortButtons = [...sortHeader.querySelectorAll('[data-sort]')];
 const filterMarkup = Object.entries(filterConfig).map(([field, {label, options}]) => {
@@ -180,6 +183,7 @@ const tableLoading = createLoadingState(tableStage, {
       appliedQuery = requestedQuery;
     }
     render();
+    if (phase === 'success' && currentGuide === 'loading') revealTableRows();
   },
   onReload() { retainTableBody = false; }
 });
@@ -267,6 +271,12 @@ function renderSort() {
     button.querySelector('img').src = selected ? 'assets/table-sort-bars.svg' : 'assets/table-sort-chevron.svg';
   }
 }
+function revealTableRows() {
+  [...tableRows.rows].forEach((row, index) => {
+    row.style.setProperty('--row-reveal-delay', `${index * 40}ms`);
+    row.classList.add('reveal-row');
+  });
+}
 function render() {
   const records = matchingBreeds();
   const loading = tableLoading.busy;
@@ -277,8 +287,8 @@ function render() {
   const showFilterSummary = hasActiveFilters && (!showRows || Object.keys(appliedFilters).length > 0);
   const requestStatus = loading ? 'Loading breeds…' : error ? 'Request failed' : '';
   tableStage.classList.toggle('filter-refresh', showFilterLoader);
-  $('#rows').innerHTML = showRows ? records.map(breedRow).join('') : '';
-  $('#rows').inert = showFilterLoader;
+  tableRows.innerHTML = showRows ? records.map(breedRow).join('') : '';
+  tableRows.inert = showFilterLoader;
   $('#empty').hidden = !showRows || records.length > 0;
   $('#empty').inert = showFilterLoader;
   renderFilters();
@@ -348,9 +358,9 @@ function loadingFlow(flow, isTableLoading) {
     label, inputStep, startTitle, startDescription,
     resultTitle = 'Display the content',
     fastDescription = 'On success display the content',
-    waitDescription = `If the response has not arrived after ${loaderDelay} ms, show a loader`,
+    waitDescription = `If the response has not arrived after ${loaderDelay} ms, fade in the loader.`,
     loadedDescription = `On success, fade out a visible loader over ${fadeDuration} ms, then display the content`,
-    failedDescription = 'On failure, show the error message and Reload action'
+    failedDescription = 'On failure, fade out any visible loader, then show the error message and Reload action.'
   } = flow;
   return `<div role="group" aria-label="${label}">
     ${inputStep ? `<div class="flow-input-step">
@@ -425,8 +435,10 @@ function showGuide(focusTitle = false) {
   window.itemPageDemo.reset();
   $('#itemTrace').hidden = !isItemLoading;
   if (isItemLoading) selectedScenario = window.itemPageDemo.mode;
-  if (resetTable) tableLoading.reset();
-  else render();
+  if (resetTable) {
+    tableLoading.reset();
+    if (tableControls) revealTableRows();
+  } else render();
   if (isItemLoading) {
     const match = location.hash.match(/\/breed\/(\d+)$/);
     if (match) {
