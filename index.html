@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Filters · Guidelines</title><meta name="description" content="Interface guidelines with interactive examples for filtering, search, sorting and loading states."><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="guides.css"><link rel="stylesheet" href="layout.css?v=4"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Filters · Guidelines</title><meta name="description" content="Interface guidelines with interactive examples for filtering, search, sorting and loading states."><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="guides.css"><link rel="stylesheet" href="layout.css?v=5"></head>
 <body>
 <a class="skip-link" href="#guideTitle">Skip to guide</a>
 <aside class="sidebar"><nav id="guideNav" aria-label="Guides">
@@ -19,11 +19,11 @@
   <div id="tableResponseScenarios" class="scenarios" role="radiogroup" hidden></div>
   <button id="resetExample" class="reset-example"><img src="assets/refresh.svg" width="20" height="20" alt=""><span>Reset example</span></button>
 </div>
-<div class="demo-frame"><div class="demo-surface" id="tableExample">
+<div class="demo-frame"><div class="demo-surface" id="tableExample" data-table-controls="filters">
 <section class="toolbar" aria-label="Example table controls">
   <header>
     <h3>Dog breeds</h3>
-    <label class="search"><img src="assets/search.svg" width="20" height="20" alt=""><input id="search" type="search" placeholder="Search" aria-label="Search breeds"></label>
+    <label class="search" hidden><img src="assets/search.svg" width="20" height="20" alt=""><input id="search" type="search" placeholder="Search" aria-label="Search breeds"></label>
   </header>
   <div class="filters" id="filterControls" role="group" aria-label="Filter breeds"></div>
 </section>
@@ -56,7 +56,7 @@
   <div id="empty" hidden><h3>No breeds found</h3><p>Try another search or clear the filters.</p><button class="chip" id="emptyReset">Clear search and filters</button></div>
 </section>
 </div>
-<div class="demo-footer"><span id="resultCount" role="status" aria-live="polite"></span><span id="demoState"></span></div>
+<div class="demo-footer sr-only"><span id="resultCount" role="status" aria-live="polite"></span><span id="demoState" hidden></span></div>
 </div>
 <div id="itemExample" hidden>
   <div id="itemViewport" class="item-viewport" aria-busy="false" tabindex="-1" aria-label="Breed page">
@@ -82,4 +82,4 @@
     </div>
   </div>
 </template>
-<script src="loading-state.js?v=2"></script><script src="item-page.js"></script><script src="app.js?v=8"></script></body></html>
+<script src="loading-state.js?v=2"></script><script src="item-page.js"></script><script src="app.js?v=9"></script></body></html>

@@ -52,6 +52,9 @@ const tableQueryFlow = {
 const guides = {
   filters: {
     title: 'Filters',
+    tableControls: 'filters',
+    emptyMessage: 'Try selecting different filters.',
+    emptyAction: 'Clear filters',
     intro: 'Help people narrow a table down to the records that matter. Keep the available filters easy to find and the current selection visible.',
     flow: {
       ...tableQueryFlow,
@@ -67,6 +70,9 @@ const guides = {
   },
   search: {
     title: 'Search',
+    tableControls: 'search',
+    emptyMessage: 'Try another search.',
+    emptyAction: 'Clear search',
     intro: 'Search by breed, country, size or coat. Wait for a pause in typing before sending a request.',
     flow: {
       ...tableQueryFlow,
@@ -97,16 +103,17 @@ const guides = {
   },
   loading: {
     title: 'Table loading',
+    tableControls: 'none',
     breadcrumbTitle: 'Loading',
     intro: 'Show that the table is waiting for data, keep its structure stable, and offer a clear next step if the request fails.',
     flow: {
       label: 'Table loading sequence',
       startTitle: 'Show table structure',
-      startDescription: 'Show page header, table header, filters and search'
+      startDescription: 'Show the page title and table header while the rows load.'
     },
     instruction: 'Press a button to simulate a table request.',
     requests: loadingExamplesFor('table'),
-    notice: `The page and table controls stay visible. A pending request shows a loader after ${loadingTiming.loaderDelay} ms. After a simulated failure, Reload retries the request.`,
+    notice: `The page title and table header stay visible. A pending request shows a loader after ${loadingTiming.loaderDelay} ms. After a simulated failure, Reload retries the request.`,
     next: 'item-page-loading'
   },
   'item-page-loading': {
@@ -140,6 +147,7 @@ let sortField = 'name', sortDirection = 0, selectedScenario = 'all';
 const filterControls = $('#filterControls');
 const searchInput = $('#search');
 const tableResponseScenarios = $('#tableResponseScenarios');
+const tableExample = $('#tableExample');
 const tableStage = $('#tableStage');
 const sortHeader = $('#sortHeader');
 const sortButtons = [...sortHeader.querySelectorAll('[data-sort]')];
@@ -393,8 +401,15 @@ function showGuide(focusTitle = false) {
   $('#tableRequests').hidden = !isTableLoading;
   tableResponseScenarios.hidden = !guide.responseLabel;
   if (guide.responseLabel) tableResponseScenarios.setAttribute('aria-label', guide.responseLabel);
-  $('#tableExample').classList.toggle('table-loading-example', isTableLoading);
-  $('#demoState').hidden = isTableLoading;
+  const {tableControls} = guide;
+  if (tableControls) tableExample.dataset.tableControls = tableControls;
+  else delete tableExample.dataset.tableControls;
+  filterControls.hidden = Boolean(tableControls && tableControls !== 'filters');
+  searchInput.closest('.search').hidden = Boolean(tableControls && tableControls !== 'search');
+  $('.demo-footer').classList.toggle('sr-only', Boolean(tableControls));
+  $('#demoState').hidden = Boolean(tableControls);
+  $('#empty p').textContent = guide.emptyMessage ?? 'Try another search or clear the filters.';
+  $('#emptyReset').textContent = guide.emptyAction ?? 'Clear search and filters';
   if (isTableLoading) {
     $('#tableRequests').innerHTML = guide.requests.map(([id, label]) => `<button type="button" class="table-load-button" data-table-request="${id}">${label}</button>`).join('');
   }

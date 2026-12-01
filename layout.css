@@ -121,11 +121,21 @@ h2{font-family:"Montserrat Alternates",Inter,sans-serif;font-size:20px;line-heig
 #tableExample {
   background: #f5f6f9;
 }
+#tableExample[data-table-controls] {
+  --example-table-height: 888px;
+  padding: 0;
+}
+#tableExample[data-table-controls="filters"] {
+  --example-table-height: 796px;
+}
 .toolbar {
   display: grid;
   gap: 8px;
   margin-bottom: 4px;
   background: transparent;
+}
+#tableExample[data-table-controls]:not([data-table-controls="filters"]) .toolbar {
+  margin-bottom: 8px;
 }
 .toolbar > header {
   min-height: 88px;
@@ -253,8 +263,12 @@ h2{font-family:"Montserrat Alternates",Inter,sans-serif;font-size:20px;line-heig
   padding-block-end: 18px;
   border-radius: 0 0 12px 12px;
 }
-.table-loading-example .table-wrap {
-  min-height: 796px;
+#tableExample[data-table-controls] .table-wrap {
+  height: var(--example-table-height);
+  max-height: none;
+}
+#tableExample[data-table-controls]:not([data-table-controls="filters"]) .table-wrap {
+  border-radius: 12px;
 }
 .table-wrap table {
   width: 920px;
