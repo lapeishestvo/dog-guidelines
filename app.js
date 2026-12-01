@@ -54,8 +54,6 @@ const guides = {
   filters: {
     title: 'Filters',
     tableControls: 'filters',
-    emptyMessage: 'Try selecting different filters.',
-    emptyAction: 'Clear filters',
     intro: 'Help people narrow a table down to the records that matter. Keep the available filters easy to find and the current selection visible.',
     flow: {
       ...tableQueryFlow,
@@ -317,7 +315,7 @@ function render() {
   tableStage.classList.toggle('filter-refresh', showFilterLoader);
   tableRows.innerHTML = showRows ? records.map(breedRow).join('') : '';
   tableRows.inert = showFilterLoader;
-  $('#empty').hidden = !showRows || records.length > 0;
+  $('#empty').hidden = !showRows || records.length > 0 || currentGuide === 'filters';
   $('#empty').inert = showFilterLoader;
   renderFilters();
   renderSort();
@@ -547,18 +545,16 @@ sortHeader.addEventListener('click', event => {
   }
   render();
 });
-function clearBreedFilters() {
+$('#clearFilters').onclick = () => {
   const chip = filterChips.find(button => activeFilters[button.dataset.filter]);
   if (!chip) return;
   activeFilters = {};
   clearPreset();
   requestBreeds('filters');
   chip.focus();
-}
-$('#clearFilters').onclick = clearBreedFilters;
+};
 $('#emptyReset').onclick = () => {
-  if (currentGuide === 'filters') clearBreedFilters();
-  else if (currentGuide === 'search') {
+  if (currentGuide === 'search') {
     searchInput.value = '';
     searchInput.focus();
     queueSearch(false);
