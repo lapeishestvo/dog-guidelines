@@ -273,7 +273,7 @@ function renderSort() {
 }
 function revealTableRows() {
   [...tableRows.rows].forEach((row, index) => {
-    row.style.setProperty('--row-reveal-delay', `${index * 40}ms`);
+    row.style.setProperty('--row-reveal-delay', `${index * 25}ms`);
     row.classList.add('reveal-row');
   });
 }

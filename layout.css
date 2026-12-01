@@ -81,7 +81,7 @@ h2{font-family:"Montserrat Alternates",Inter,sans-serif;font-size:20px;line-heig
     animation: loader-turn 650ms linear infinite;
   }
   #rows .reveal-row {
-    animation: reveal-row 140ms ease-out var(--row-reveal-delay) backwards;
+    animation: reveal-row 200ms ease-out var(--row-reveal-delay) backwards;
   }
 }
 @keyframes loader-turn {
