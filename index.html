@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Filters · Guidelines</title><meta name="description" content="Interface guidelines with interactive examples for filtering, search, sorting and loading states."><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="guides.css"><link rel="stylesheet" href="layout.css?v=4"></head>
+<body>
+<a class="skip-link" href="#guideTitle">Skip to guide</a>
+<aside class="sidebar"><nav id="guideNav" aria-label="Guides">
+  <h2 class="nav-group-title">Table</h2>
+  <a href="#/loading">Loading</a><a href="#/filters">Filters</a><a href="#/search">Search</a><a href="#/sorting" hidden>Sorting</a>
+  <h2 class="nav-group-title">Item page</h2><a href="#/item-page-loading">Loading</a>
+</nav></aside>
+<main><div class="breadcrumb">Guidelines <span>/</span> <span id="breadcrumbCategory">Table</span> <span>/</span> <span id="breadcrumbCurrent">Filters</span></div><article aria-labelledby="guideTitle">
+<div class="guide-heading"><h1 id="guideTitle" tabindex="-1">Filters</h1><p id="guideIntro" class="intro"></p></div>
+<section class="guidance" aria-labelledby="behaviorHeading"><h2 id="behaviorHeading">How does it work</h2><div id="loadingFlow" class="flow-scroll" hidden></div><div id="guideRules" class="rules"></div></section>
+<section class="example" aria-labelledby="exampleHeading"><h2 id="exampleHeading">Interactive example</h2>
+<p id="exampleInstruction" class="sr-only"></p>
+<div class="example-controls">
+  <div id="tableRequests" class="table-requests" role="group" aria-label="Table loading scenarios" hidden></div>
+  <div id="scenarios" class="scenarios" role="radiogroup" aria-label="Example scenarios" hidden></div>
+  <div id="tableResponseScenarios" class="scenarios" role="radiogroup" hidden></div>
+  <button id="resetExample" class="reset-example"><img src="assets/refresh.svg" width="20" height="20" alt=""><span>Reset example</span></button>
+</div>
+<div class="demo-frame"><div class="demo-surface" id="tableExample">
+<section class="toolbar" aria-label="Example table controls">
+  <header>
+    <h3>Dog breeds</h3>
+    <label class="search"><img src="assets/search.svg" width="20" height="20" alt=""><input id="search" type="search" placeholder="Search" aria-label="Search breeds"></label>
+  </header>
+  <div class="filters" id="filterControls" role="group" aria-label="Filter breeds"></div>
+</section>
+<div id="tableStage" class="table-stage" aria-busy="false">
+<section class="table-wrap" aria-label="Example breed table">
+  <table>
+    <colgroup><col class="breed"><col class="country"><col class="size"><col class="weight"><col class="activity"><col class="coat"></colgroup>
+    <thead id="sortHeader">
+      <tr>
+        <th scope="col"><button type="button" data-sort="name" class="active">Breed<img src="assets/table-sort-bars.svg" width="16" height="16" alt=""></button></th>
+        <th scope="col"><button type="button" data-sort="country">Country<img src="assets/table-sort-chevron.svg" width="16" height="16" alt=""></button></th>
+        <th scope="col"><button type="button" data-sort="size">Size<img src="assets/table-sort-chevron.svg" width="16" height="16" alt=""></button></th>
+        <th scope="col"><button type="button" data-sort="weight">Weight, kg<img src="assets/table-sort-chevron.svg" width="16" height="16" alt=""></button></th>
+        <th scope="col"><button type="button" data-sort="activity">Activity level<img src="assets/table-sort-chevron.svg" width="16" height="16" alt=""></button></th>
+        <th scope="col"><button type="button" data-sort="coat">Coat<img src="assets/table-sort-chevron.svg" width="16" height="16" alt=""></button></th>
+      </tr>
+      <tr id="filterSummary" class="table-filter-summary" hidden>
+        <td colspan="6">
+          <div class="filter-summary-bar">
+            <div class="filter-summary-content">
+              <span id="filteredCount"></span>
+              <button type="button" id="clearFilters">Clear filters</button>
+            </div>
+          </div>
+        </td>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div id="empty" hidden><h3>No breeds found</h3><p>Try another search or clear the filters.</p><button class="chip" id="emptyReset">Clear search and filters</button></div>
+</section>
+</div>
+<div class="demo-footer"><span id="resultCount" role="status" aria-live="polite"></span><span id="demoState"></span></div>
+</div>
+<div id="itemExample" hidden>
+  <div id="itemViewport" class="item-viewport" aria-busy="false" tabindex="-1" aria-label="Breed page">
+    <div id="itemContent" class="item-content" hidden>
+      <div class="item-island">
+        <div class="item-page-heading"><a class="item-back" href="#/item-page-loading" aria-label="Back to all breeds">←</a><h3 id="itemName"></h3></div>
+        <section id="itemOverview" class="item-card"><h4>Overview</h4><dl id="itemFields"></dl></section>
+        <section id="itemCharacteristics" class="item-card"><h4>Characteristics</h4><dl id="itemTraits"></dl></section>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="itemTrace" class="item-trace" hidden><div class="item-trace-heading"><span>Request timeline</span><span id="itemStatus" role="status" aria-live="polite"></span></div><ol id="itemEvents"></ol></div>
+</div><p id="notice" class="sr-only"></p></section>
+</article></main>
+<template id="loadingStateTemplate">
+  <div class="loading-state" hidden>
+    <img class="aura-loader" src="assets/item-loader.svg" width="40" height="40" alt="" hidden>
+    <div class="loading-error" hidden>
+      <img src="assets/attention.png" width="96" height="96" alt="">
+      <p>Something went wrong. Try again later</p>
+      <button type="button" class="primary">Reload</button>
+    </div>
+  </div>
+</template>
+<script src="loading-state.js?v=2"></script><script src="item-page.js"></script><script src="app.js?v=8"></script></body></html>
