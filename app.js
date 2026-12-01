@@ -312,7 +312,7 @@ function render() {
   const showRows = !error && (!loading || retainTableBody);
   const showFilterLoader = loading && retainTableBody && tableLoading.phase !== 'pending';
   const hasActiveFilters = Object.keys(activeFilters).length > 0;
-  const showFilterSummary = hasActiveFilters && (!showRows || Object.keys(appliedFilters).length > 0);
+  const showFilterSummary = showRows && hasActiveFilters && Object.keys(appliedFilters).length > 0;
   const requestStatus = loading ? 'Loading breeds…' : error ? 'Request failed' : '';
   tableStage.classList.toggle('filter-refresh', showFilterLoader);
   tableRows.innerHTML = showRows ? records.map(breedRow).join('') : '';
@@ -322,7 +322,7 @@ function render() {
   renderFilters();
   renderSort();
   $('#filterSummary').hidden = !showFilterSummary;
-  $('#filteredCount').textContent = showRows ? `${records.length} ${records.length === 1 ? 'breed' : 'breeds'}` : requestStatus;
+  $('#filteredCount').textContent = `${records.length} ${records.length === 1 ? 'breed' : 'breeds'}`;
   $('#resultCount').classList.toggle('sr-only', showFilterSummary);
   $('#resultCount').textContent = (!showRows || showFilterLoader ? requestStatus : '') || `${records.length} of ${initial.length} breeds`;
   const sortDescription = sortDirection === 1
