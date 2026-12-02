@@ -142,6 +142,7 @@ let requestedQuery = '';
 let searchTimer;
 let resultSwapTimer;
 let filterReset;
+let filterRowsSlide;
 let tableResponse = 'fast';
 let retainTableBody = false;
 let openFilter;
@@ -194,7 +195,10 @@ function updateTableLoading(phase, previousPhase) {
   tableStage.classList.toggle('results-leaving', isQueryGuide && retainTableBody && phase === 'fading');
 
   if (phase !== 'success') {
-    if (phase === 'idle' || phase === 'error') finishFilterReset();
+    if (phase === 'idle' || phase === 'error') {
+      finishFilterReset();
+      cancelFilterRowsSlide();
+    }
     render();
     return;
   }
@@ -227,6 +231,24 @@ function showTableResults(fadeIn) {
 function finishFilterReset() {
   clearTimeout(filterReset?.summaryTimer);
   filterReset = undefined;
+}
+
+function cancelFilterRowsSlide() {
+  filterRowsSlide?.cancel();
+  filterRowsSlide = undefined;
+}
+
+function hideFilterSummary() {
+  filterReset.summaryTimer = undefined;
+  const summaryHeight = filterSummary.getBoundingClientRect().height;
+  render();
+  if (summaryHeight > 0 && tableRows.animate) {
+    filterRowsSlide = tableRows.animate(
+      {translate: [`0 ${summaryHeight}px`, '0 0']},
+      {duration: filterResetDuration, easing: 'ease-out'}
+    );
+  }
+  if (tableLoading.phase === 'success') fadeOutTableResults();
 }
 
 function matchingBreeds() {
@@ -337,6 +359,7 @@ function render() {
   $('#empty').inert = showFilterLoader;
   renderFilters();
   renderSort();
+  if (showFilterSummary && filterSummary.hidden) cancelFilterRowsSlide();
   filterSummary.hidden = !showFilterSummary;
   filterSummary.classList.toggle('filter-summary-leaving', showFilterSummary && !hasActiveFilters && !filterReset);
   clearFilters.disabled = !hasActiveFilters;
@@ -577,13 +600,10 @@ sortHeader.addEventListener('click', event => {
 clearFilters.onclick = () => {
   const chip = filterChips.find(button => activeFilters[button.dataset.filter]);
   if (!chip) return;
+  cancelFilterRowsSlide();
   filterReset = {};
   if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-    filterReset.summaryTimer = setTimeout(() => {
-      filterReset.summaryTimer = undefined;
-      render();
-      if (tableLoading.phase === 'success') fadeOutTableResults();
-    }, filterResetDuration);
+    filterReset.summaryTimer = setTimeout(hideFilterSummary, filterResetDuration);
   }
   activeFilters = {};
   clearPreset();
