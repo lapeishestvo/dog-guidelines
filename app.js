@@ -405,9 +405,9 @@ function guideTimeline(timeline) {
     label, inputStep, startTitle, startDescription,
     resultTitle = 'Display the content',
     fastDescription,
-    waitDescription = `If the response has not arrived after ${loaderDelay} ms, fade in the loader over ${fadeInDuration} ms.`,
-    loadedDescription = `Fade out the loader over ${fadeDuration} ms, then display the content.`,
-    failedDescription = 'On failure, fade out any visible loader, then show the error message and Reload action.'
+    waitDescription = `If the response has not arrived after ${loaderDelay} ms, fade in a loader over ${fadeInDuration} ms.`,
+    loadedDescription = `Fade out a visible loader over ${fadeDuration} ms, then display the content.`,
+    failedDescription = 'On failure, show the error message and Reload action.'
   } = timeline;
   const steps = [
     ['start', '0 ms', startTitle, startDescription],
@@ -419,13 +419,15 @@ function guideTimeline(timeline) {
   if (inputStep) steps.unshift(['input', 'Typing', 'Type a query', inputStep]);
   return `<ol class="guide-timeline" role="list" aria-label="${label}">
     ${steps.map(([step, time, title, description, context]) => {
-      const marker = step === 'error' ? 'timeline-error.png'
-        : time === 'Success' ? 'timeline-success.png' : 'timeline-point.svg';
-      return `<li class="guide-timeline-step" data-step="${step}">
-        <span class="guide-timeline-time">${time}${context ? `<span class="sr-only"> ${context}</span>` : ''}</span>
+      const success = time === 'Success';
+      const marker = step === 'error' ? 'timeline-error.png?v=2'
+        : success ? 'timeline-success.png?v=2' : 'timeline-point.svg';
+      return `<li class="guide-timeline-step${success ? ' timeline-success' : ''}" data-step="${step}">
+        <span class="guide-timeline-time${success ? ' sr-only' : ''}">${time}${context ? `. ${context}` : ''}</span>
         <span class="guide-timeline-track" aria-hidden="true">
           ${step !== 'error' ? '<span class="guide-timeline-line"></span>' : ''}
-          <img src="assets/${marker}" width="16" height="16" alt="">
+          ${success ? `<img class="guide-timeline-branch" src="assets/timeline-branch-${step}.svg" width="24" height="33" alt="">` : ''}
+          <img class="guide-timeline-point" src="assets/${marker}" width="16" height="16" alt="">
         </span>
         <div class="guide-timeline-event">
           <h3>${title}</h3>
