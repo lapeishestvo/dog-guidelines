@@ -302,6 +302,9 @@ h2{font-family:"Montserrat Alternates",Inter,sans-serif;font-size:20px;line-heig
   cursor: pointer;
 }
 .table-wrap {
+  --table-inline-margin: 16px;
+  --table-cell-padding: 12px;
+  --table-text-inset: calc(var(--table-inline-margin) + var(--table-cell-padding));
   container-type: inline-size;
   max-height: 796px;
   padding-block-end: 18px;
@@ -345,7 +348,7 @@ h2{font-family:"Montserrat Alternates",Inter,sans-serif;font-size:20px;line-heig
 .table-wrap table {
   width: 920px;
   min-width: 920px;
-  margin-inline: 16px;
+  margin-inline: var(--table-inline-margin);
   border-collapse: separate;
   border-spacing: 0;
 }
@@ -362,7 +365,7 @@ h2{font-family:"Montserrat Alternates",Inter,sans-serif;font-size:20px;line-heig
 .table-wrap th button {
   justify-content: space-between;
   width: 100%;
-  padding: 12px 12px 0;
+  padding: 12px var(--table-cell-padding) 0;
   min-height: var(--table-heading-height);
   gap: 4px;
   color: rgba(30, 46, 89, .3);
@@ -380,7 +383,7 @@ h2{font-family:"Montserrat Alternates",Inter,sans-serif;font-size:20px;line-heig
 }
 .table-wrap td {
   height: 52px;
-  padding: 0 12px;
+  padding: 0 var(--table-cell-padding);
   border: 0;
 }
 .table-wrap .table-filter-summary td {
@@ -389,16 +392,17 @@ h2{font-family:"Montserrat Alternates",Inter,sans-serif;font-size:20px;line-heig
   overflow: visible;
 }
 .filter-summary-bar {
-  width: max(100cqi, calc(100% + 32px));
-  margin-inline: -16px;
+  width: max(100cqi, calc(100% + 2 * var(--table-inline-margin)));
+  margin-inline: calc(-1 * var(--table-inline-margin));
   min-height: var(--table-filter-summary-height);
   padding: 15px 20px;
+  padding-inline-start: var(--table-text-inset);
   background: rgba(23, 81, 229, .11);
   color: var(--text);
 }
 .filter-summary-content {
   position: sticky;
-  left: 20px;
+  inset-inline-start: var(--table-text-inset);
   display: flex;
   align-items: center;
   gap: 16px;
