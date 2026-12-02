@@ -44,7 +44,7 @@ function loadingExamplesFor(surface) {
 }
 const searchInputDelay = 300;
 const resultsFadeOutDuration = 120;
-const filterSummaryFadeOutDuration = 200;
+const filterResetDuration = 200;
 const tableQueryTimeline = {
   fastDescription: 'When the response arrives, fade out the previous results and fade in the new results. Update the count as the new results appear.',
   waitDescription: `If the request is still pending after ${loadingTiming.loaderDelay} ms, dim the existing rows, block interaction with them and fade in the loader.`,
@@ -153,7 +153,7 @@ const tableResponseScenarios = $('#tableResponseScenarios');
 const tableExample = $('#tableExample');
 const tableStage = $('#tableStage');
 tableStage.style.setProperty('--results-fade-out', `${resultsFadeOutDuration}ms`);
-tableStage.style.setProperty('--filter-summary-fade-out', `${filterSummaryFadeOutDuration}ms`);
+tableStage.style.setProperty('--filter-reset-duration', `${filterResetDuration}ms`);
 const tableRows = $('#rows');
 const filterSummary = $('#filterSummary');
 const clearFilters = $('#clearFilters');
@@ -200,13 +200,17 @@ function updateTableLoading(phase, previousPhase) {
   }
   if ((isQueryGuide || filterReset) && retainTableBody && previousPhase === 'pending'
     && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-    tableStage.classList.add('results-leaving');
     tableStage.setAttribute('aria-busy', 'true');
-    resultSwapTimer = setTimeout(() => showTableResults(true), resultsFadeOutDuration);
+    if (filterReset?.summaryTimer === undefined) fadeOutTableResults();
     return;
   }
   showTableResults(isQueryGuide);
   if (currentGuide === 'loading') revealTableRows();
+}
+
+function fadeOutTableResults() {
+  tableStage.classList.add('results-leaving');
+  resultSwapTimer = setTimeout(() => showTableResults(true), resultsFadeOutDuration);
 }
 
 function showTableResults(fadeIn) {
@@ -291,7 +295,7 @@ function queueSearch(composing) {
   clearTimeout(searchTimer);
   clearPreset();
   requestedQuery = appliedQuery;
-  if (tableLoading.busy || tableLoading.failed || resultSwapTimer !== undefined) tableLoading.reset();
+  if (tableLoading.busy || tableLoading.failed || resultSwapTimer !== undefined || filterReset) tableLoading.reset();
   if (composing) return;
   searchTimer = setTimeout(() => {
     requestedQuery = searchInput.value.trim().toLocaleLowerCase('en');
@@ -576,7 +580,8 @@ clearFilters.onclick = () => {
     filterReset.summaryTimer = setTimeout(() => {
       filterReset.summaryTimer = undefined;
       render();
-    }, filterSummaryFadeOutDuration);
+      if (tableLoading.phase === 'success') fadeOutTableResults();
+    }, filterResetDuration);
   }
   activeFilters = {};
   clearPreset();

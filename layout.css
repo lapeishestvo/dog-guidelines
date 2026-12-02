@@ -89,7 +89,10 @@ h2{font-family:"Montserrat Alternates",Inter,sans-serif;font-size:20px;line-heig
   }
   .table-stage.filter-reset #filterSummary {
     opacity: 0;
-    transition: opacity var(--filter-summary-fade-out) ease-out;
+    transition: opacity var(--filter-reset-duration) ease-out;
+  }
+  .table-stage:where(.filter-reset) #rows {
+    transition: filter var(--filter-reset-duration) ease-out;
   }
   .table-stage.results-entering :is(#rows, #empty),
   .loading-error {
@@ -110,8 +113,11 @@ h2{font-family:"Montserrat Alternates",Inter,sans-serif;font-size:20px;line-heig
   background: rgba(255, 255, 255, .3);
   pointer-events: auto;
 }
-.table-stage:where(.filter-refresh, .filter-reset) :is(#rows, #empty) {
+.table-stage:where(.filter-refresh:not(.filter-reset)) :is(#rows, #empty) {
   opacity: .5;
+}
+.table-stage.filter-reset #rows {
+  filter: opacity(.5);
 }
 .table-stage:has(> .loading-state .loading-error:not([hidden])) .table-wrap {
   min-height: 440px;
