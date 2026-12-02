@@ -44,7 +44,7 @@ function loadingExamplesFor(surface) {
 }
 const searchInputDelay = 300;
 const resultsFadeOutDuration = 120;
-const tableQueryFlow = {
+const tableQueryTimeline = {
   fastDescription: 'When the response arrives, fade out the previous results and fade in the new results. Update the count as the new results appear.',
   waitDescription: `If the request is still pending after ${loadingTiming.loaderDelay} ms, dim the existing rows, block interaction with them and fade in the loader.`,
   loadedDescription: `Fade out the loader over ${loadingTiming.fadeDuration} ms and fade out the previous results. Then fade in the new results and update the count.`,
@@ -55,8 +55,8 @@ const guides = {
     title: 'Filters',
     tableControls: 'filters',
     intro: 'Help people narrow a table down to the records that matter. Keep the available filters easy to find and the current selection visible.',
-    flow: {
-      ...tableQueryFlow,
+    timeline: {
+      ...tableQueryTimeline,
       label: 'Filter request sequence',
       startTitle: 'Update the selection',
       startDescription: 'Update the checkbox and chip immediately. Keep the dropdown open and send the request.',
@@ -71,8 +71,8 @@ const guides = {
     title: 'Search',
     tableControls: 'search',
     intro: 'Search by breed, country, size or coat. Wait for a pause in typing before sending a request.',
-    flow: {
-      ...tableQueryFlow,
+    timeline: {
+      ...tableQueryTimeline,
       label: 'Search request sequence',
       inputStep: 'Keep the query visible as the user types. Each change restarts the delay.',
       startTitle: 'Send the search request',
@@ -103,7 +103,7 @@ const guides = {
     tableControls: 'none',
     breadcrumbTitle: 'Loading',
     intro: 'Show that the table is waiting for data, keep its structure stable, and offer a clear next step if the request fails.',
-    flow: {
+    timeline: {
       label: 'Table loading sequence',
       startTitle: 'Show table structure',
       startDescription: 'Show the page title and table header while the rows load.',
@@ -120,7 +120,7 @@ const guides = {
     category: 'Item page',
     breadcrumbTitle: 'Loading',
     intro: `Open an item page immediately after a row is selected. Give fast requests ${loadingTiming.loaderDelay} ms to finish before showing a loader, then resolve to content or an error.`,
-    flow: {
+    timeline: {
       label: 'Item page loading sequence',
       startTitle: 'Navigate immediately',
       startDescription: 'Leave the list as soon as a row is selected. Leave the content area empty while the request starts.'
@@ -379,33 +379,41 @@ function scenarioOptions(options, name) {
   return options.map(([id,label],index) => `${index ? '<img class="scenario-divider" src="assets/scenario-divider.svg" width="8" height="40" alt="">' : ''}<label class="scenario"><input type="radio" name="${name}" value="${id}"><span>${label}</span></label>`).join('');
 }
 
-function loadingFlow(flow, isTableLoading) {
-  const {loaderDelay, fadeDuration} = loadingTiming;
+function guideTimeline(timeline) {
+  const {loaderDelay, fadeInDuration, fadeDuration} = loadingTiming;
   const {
     label, inputStep, startTitle, startDescription,
     resultTitle = 'Display the content',
-    fastDescription = 'On success display the content',
-    waitDescription = `If the response has not arrived after ${loaderDelay} ms, fade in the loader.`,
-    loadedDescription = `On success, fade out a visible loader over ${fadeDuration} ms, then display the content`,
+    fastDescription,
+    waitDescription = `If the response has not arrived after ${loaderDelay} ms, fade in the loader over ${fadeInDuration} ms.`,
+    loadedDescription = `Fade out the loader over ${fadeDuration} ms, then display the content.`,
     failedDescription = 'On failure, fade out any visible loader, then show the error message and Reload action.'
-  } = flow;
-  return `<div role="group" aria-label="${label}">
-    ${inputStep ? `<div class="flow-input-step">
-      <section class="flow-card"><h3>Type a query</h3><p>${inputStep}</p></section>
-      <div class="flow-input-connector"><img src="assets/flow-wait.svg" alt=""></div>
-    </div>` : ''}
-    <div class="loading-flow${isTableLoading ? ' table-loading-flow' : ''}">
-      <section class="flow-card flow-start"><h3>${startTitle} <span>· 0 ms</span></h3><p>${startDescription}</p></section>
-      <section class="flow-card flow-fast flow-success"><h3>${resultTitle} <span>· before ${loaderDelay} ms</span></h3><p>${fastDescription}</p></section>
-      <section class="flow-card flow-wait"><h3>Show the loader <span>· after ${loaderDelay} ms</span></h3><p>${waitDescription}</p></section>
-      <section class="flow-card flow-loaded flow-success"><h3>${resultTitle}</h3><p>${loadedDescription}</p></section>
-      <section class="flow-card flow-failed flow-error"><h3>Show the error message</h3><p>${failedDescription}</p></section>
-      <img class="flow-connector connector-fast" src="assets/flow-success.svg" alt="">
-      <img class="flow-connector connector-success" src="assets/flow-success.svg" alt="">
-      <img class="flow-connector connector-loader" src="assets/flow-wait.svg" alt="">
-      <img class="flow-connector connector-error" src="assets/flow-failure.svg" alt="">
-    </div>
-  </div>`;
+  } = timeline;
+  const steps = [
+    ['start', '0 ms', startTitle, startDescription],
+    ['fast', 'Success', resultTitle, fastDescription, `Before ${loaderDelay} ms. `],
+    ['wait', `${loaderDelay} ms`, 'Show the loader', waitDescription],
+    ['complete', 'Success', `Fade out the loader and ${resultTitle.toLowerCase()}`, loadedDescription],
+    ['error', 'Error', 'Show the error message', failedDescription]
+  ];
+  if (inputStep) steps.unshift(['input', 'Typing', 'Type a query', inputStep]);
+  return `<ol class="guide-timeline" role="list" aria-label="${label}">
+    ${steps.map(([step, time, title, description, context]) => {
+      const marker = step === 'error' ? 'timeline-error.png'
+        : time === 'Success' ? 'timeline-success.png' : 'timeline-point.svg';
+      return `<li class="guide-timeline-step" data-step="${step}">
+        <span class="guide-timeline-time">${time}${context ? `<span class="sr-only"> ${context}</span>` : ''}</span>
+        <span class="guide-timeline-track" aria-hidden="true">
+          ${step !== 'error' ? '<span class="guide-timeline-line"></span>' : ''}
+          <img src="assets/${marker}" width="16" height="16" alt="">
+        </span>
+        <div class="guide-timeline-event">
+          <h3>${title}</h3>
+          ${description ? `<p>${description}</p>` : ''}
+        </div>
+      </li>`;
+    }).join('')}
+  </ol>`;
 }
 
 function showGuide(focusTitle = false) {
@@ -424,9 +432,9 @@ function showGuide(focusTitle = false) {
   $('#exampleHeading').textContent = 'Interactive example';
   $('#breadcrumbCurrent').textContent = guide.breadcrumbTitle || guide.title;
   $('#guideIntro').textContent = guide.intro;
-  const {flow, rules} = guide;
-  $('#loadingFlow').hidden = !flow;
-  $('#loadingFlow').innerHTML = flow ? loadingFlow(flow, isTableLoading) : '';
+  const {timeline, rules} = guide;
+  $('#guideTimeline').hidden = !timeline;
+  $('#guideTimeline').innerHTML = timeline ? guideTimeline(timeline) : '';
   $('#guideRules').hidden = !rules;
   $('#guideRules').innerHTML = rules ? rules.map(([title,description]) => `<section class="rule"><h3>${title}</h3><p>${description}</p></section>`).join('') : '';
   $('#exampleInstruction').textContent = guide.instruction;
