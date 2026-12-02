@@ -394,7 +394,7 @@ function guideTimeline(timeline) {
     ['fast', 'Success', resultTitle, fastDescription, `Before ${loaderDelay} ms. `],
     ['wait', `${loaderDelay} ms`, 'Show the loader', waitDescription],
     ['complete', 'Success', `Fade out the loader and ${resultTitle.toLowerCase()}`, loadedDescription],
-    ['error', 'Error', 'Show the error message', failedDescription]
+    ['error', '3&nbsp;000&nbsp;ms<br>or error', 'Show the error message', failedDescription]
   ];
   if (inputStep) steps.unshift(['input', 'Typing', 'Type a query', inputStep]);
   return `<ol class="guide-timeline" role="list" aria-label="${label}">
