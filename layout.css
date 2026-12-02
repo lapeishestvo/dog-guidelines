@@ -83,7 +83,7 @@ h2{font-family:"Montserrat Alternates",Inter,sans-serif;font-size:20px;line-heig
   #rows .reveal-row {
     animation: fade-in 200ms ease-out var(--row-reveal-delay) backwards;
   }
-  .table-stage.results-leaving :is(#rows, #empty) {
+  .table-stage.results-leaving :is(#rows, #empty, #filterSummary.filter-summary-leaving) {
     opacity: 0;
     transition: opacity var(--results-fade-out) ease-in;
   }

@@ -152,6 +152,8 @@ const tableExample = $('#tableExample');
 const tableStage = $('#tableStage');
 tableStage.style.setProperty('--results-fade-out', `${resultsFadeOutDuration}ms`);
 const tableRows = $('#rows');
+const filterSummary = $('#filterSummary');
+const clearFilters = $('#clearFilters');
 const sortHeader = $('#sortHeader');
 const sortButtons = [...sortHeader.querySelectorAll('[data-sort]')];
 const filterMarkup = Object.entries(filterConfig).map(([field, {label, options}]) => {
@@ -310,7 +312,7 @@ function render() {
   const showRows = !error && (!loading || retainTableBody);
   const showFilterLoader = loading && retainTableBody && tableLoading.phase !== 'pending';
   const hasActiveFilters = Object.keys(activeFilters).length > 0;
-  const showFilterSummary = showRows && hasActiveFilters && Object.keys(appliedFilters).length > 0;
+  const showFilterSummary = showRows && Object.keys(appliedFilters).length > 0;
   const requestStatus = loading ? 'Loading breeds…' : error ? 'Request failed' : '';
   tableStage.classList.toggle('filter-refresh', showFilterLoader);
   tableRows.innerHTML = showRows ? records.map(breedRow).join('') : '';
@@ -319,7 +321,9 @@ function render() {
   $('#empty').inert = showFilterLoader;
   renderFilters();
   renderSort();
-  $('#filterSummary').hidden = !showFilterSummary;
+  filterSummary.hidden = !showFilterSummary;
+  filterSummary.classList.toggle('filter-summary-leaving', showFilterSummary && !hasActiveFilters);
+  clearFilters.disabled = !hasActiveFilters;
   $('#filteredCount').textContent = `${records.length} ${records.length === 1 ? 'breed' : 'breeds'}`;
   $('#resultCount').classList.toggle('sr-only', showFilterSummary);
   $('#resultCount').textContent = (!showRows || showFilterLoader ? requestStatus : '') || `${records.length} of ${initial.length} breeds`;
@@ -552,7 +556,7 @@ sortHeader.addEventListener('click', event => {
   }
   render();
 });
-$('#clearFilters').onclick = () => {
+clearFilters.onclick = () => {
   const chip = filterChips.find(button => activeFilters[button.dataset.filter]);
   if (!chip) return;
   activeFilters = {};
